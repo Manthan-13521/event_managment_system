@@ -44,13 +44,14 @@ Hibernate creates or updates the tables on startup. Do not use `ddl-auto=update`
 ## Included interactions
 
 - Search events by title, category, or venue; filter by category and sort by date.
-- Save events in browser local storage, switch light/dark themes, and use `⌘/Ctrl + K` to focus search.
+- Save events in browser local storage, browse a saved-only shortlist, switch light/dark themes, and use `⌘/Ctrl + K` to focus search.
 - Open event details and submit a name/email registration. The server checks for duplicate registrations and full events. A database uniqueness constraint protects duplicate sign-ups, and a row lock serializes capacity updates.
-- Responsive layouts, reduced-motion support, empty-search feedback, and accessible status messages.
+- Create an event, edit it from **My studio**, remove it when no one has registered, or download/share an `.ics` calendar invite. Each hosted event gets a random private management key; the key hash stays server-side while the key is kept in the creating browser.
+- Countdown to the next event, a “Surprise me” picker, a celebratory confetti dialog after a registration or hosted event, responsive layouts, reduced-motion support, empty-search feedback, and accessible status messages.
 
 ## Current scope
 
-This is an early demonstration slice, not the complete system in the supplied master specification. User accounts, Spring Security roles, organizer/admin CRUD, registration deadlines and cancellation, attendance, certificates, REST APIs beyond registration, and analytics are not implemented yet. The demo registration endpoint is intentionally unauthenticated and should not be exposed as a production service. Sample events are starter content, not official campus listings.
+This is a demonstration slice, not the complete system in the supplied master specification. User accounts, Spring Security roles, registration deadlines and cancellation, attendance, certificates, and analytics are not implemented yet. Student registration is intentionally unauthenticated, and event host keys are browser-local, so this is not ready for sensitive or production use. On Vercel the database is in-memory and event/registration data can reset when instances restart. Sample events are starter content, not official campus listings.
 
 ## Stack
 

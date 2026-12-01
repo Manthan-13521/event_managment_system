@@ -19,6 +19,7 @@ public class Event {
     @Column(nullable = false) private int registered = 0;
     private String imageUrl;
     private String accent;
+    @Column(length = 64) private String managementKeyHash;
 
     protected Event() {}
 
@@ -40,6 +41,13 @@ public class Event {
     public int getRegistered() { return registered; }
     public String getImageUrl() { return imageUrl; }
     public String getAccent() { return accent; }
+    public String getManagementKeyHash() { return managementKeyHash; }
     public int getAvailable() { return Math.max(0, capacity - registered); }
     public void addRegistration() { registered++; }
+    public void configureManagementKey(String hash) { this.managementKeyHash = hash; }
+    public void updateDetails(String title, String description, String category, String venue,
+                              LocalDate eventDate, LocalTime startTime, int capacity, String imageUrl) {
+        this.title = title; this.description = description; this.category = category; this.venue = venue;
+        this.eventDate = eventDate; this.startTime = startTime; this.capacity = capacity; this.imageUrl = imageUrl;
+    }
 }

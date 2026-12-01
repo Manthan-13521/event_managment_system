@@ -54,4 +54,31 @@ class EventServiceTest {
         verify(registrations).saveAndFlush(any(Registration.class));
         verify(events).save(event);
     }
+
+    @Test void createsAnEventWithAnUnexposedManagementKeyHash() {
+        Event created = event(20, 0);
+        when(events.saveAndFlush(any(Event.class))).thenReturn(created);
+        var managed = service.create(new EventService.EventDetails("Design night", "A studio jam", "Workshop", "Studio",
+            LocalDate.now().plusDays(3), LocalTime.of(17, 0), 20, null));
+
+        assertEquals(43, managed.managementKey().length());
+        org.junit.jupiter.api.Assertions.assertNotEquals(managed.managementKey(), created.getManagementKeyHash());
+    }
+
+    @Test void onlyTheEventManagementKeyCanUpdateOrRemoveAnEvent() {
+        Event owned = event(20, 0);
+        String hash;
+        try { hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest("host-key".getBytes(java.nio.charset.StandardCharsets.UTF_8))); }
+        catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+        owned.configureManagementKey(hash);
+        when(events.findByIdForUpdate(7L)).thenReturn(Optional.of(owned));
+        var details = new EventService.EventDetails("Updated", "New details", "Workshop", "Studio",
+            LocalDate.now().plusDays(4), LocalTime.of(18, 0), 25, null);
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> service.update(7L, "wrong-key", details));
+        verify(events, never()).save(owned);
+        service.update(7L, "host-key", details);
+        assertEquals("Updated", owned.getTitle());
+        verify(events).save(owned);
+    }
 }
