@@ -45,14 +45,15 @@ Hibernate creates or updates the tables on startup. Do not use `ddl-auto=update`
 
 - Search events by title, category, or venue; filter by category and sort by date.
 - Save events in browser local storage, browse a saved-only shortlist, switch light/dark themes, and use `⌘/Ctrl + K` to focus search.
-- Open event details and submit a name/email registration. The server checks for duplicate registrations and full events. A database uniqueness constraint protects duplicate sign-ups, and a row lock serializes capacity updates.
+- Explore a 12-event campus festival with event photography, fuller schedules and venue details, ticket prices, live capacity, and a seeded demo guest list.
+- Open an event pass and register for free events or run a clearly labeled mock ticket checkout for priced events. The mock checkout never requests card details or charges money; the server still checks duplicate registrations and full events. A database uniqueness constraint protects duplicate sign-ups, and a row lock serializes capacity updates.
 - Sign in to a short-lived demo student session using the roll number and password configured by the deployment owner. The session is stored in an HTTP-only, SameSite cookie; the app never sends the configured password to the page.
 - Create an event, edit it from **My studio**, remove it when no one has registered, or download/share an `.ics` calendar invite. Each hosted event gets a random private management key; the key hash stays server-side while the key is kept in the creating browser.
 - Countdown to the next event, a “Surprise me” picker, a celebratory confetti dialog after a registration or hosted event, responsive layouts, reduced-motion support, empty-search feedback, and accessible status messages.
 
 ## Current scope
 
-This is a demonstration slice, not the complete system in the supplied master specification. The sign-in is one shared demo account, not a full account system with individual user records or roles. Student event registration remains open and asks for a name/email; registration deadlines and cancellation, attendance, certificates, and analytics are not implemented. Host event keys are browser-local. On Vercel, the database is in-memory and event/registration data can reset when instances restart, so this demo is not suitable for retaining real student records. Sample events are starter content, not official campus listings.
+This is a demonstration slice, not the complete system in the supplied master specification. The sign-in is one shared demo account, not a full account system with individual user records or roles. Student event registration remains open and asks for a name/email; registration deadlines and cancellation, attendance, certificates, and analytics are not implemented. Host event keys are browser-local. On Vercel, the database is in-memory and event/registration data can reset when instances restart, so this demo is not suitable for retaining real student records. Seeded guest counts are illustrative demo attendees, and the sample events are not official campus listings.
 
 ## Stack
 

@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.net.URI;
 import org.springframework.beans.factory.annotation.Value;
+import java.math.BigDecimal;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 
 @Controller
 @Validated
@@ -96,10 +99,11 @@ public class EventController {
         @NotNull @FutureOrPresent java.time.LocalDate eventDate,
         @NotNull java.time.LocalTime startTime,
         @Min(1) @Max(5000) int capacity,
+        @NotNull @DecimalMin("0.00") @Digits(integer = 7, fraction = 2) BigDecimal price,
         @Size(max = 500) @Pattern(regexp = "https?://.*") String imageUrl
     ) {
         EventService.EventDetails toDetails() {
-            return new EventService.EventDetails(title, description, category, venue, eventDate, startTime, capacity, imageUrl);
+            return new EventService.EventDetails(title, description, category, venue, eventDate, startTime, capacity, price, imageUrl);
         }
     }
 }

@@ -18,6 +18,14 @@
   let pendingDelete = null;
   let toastTimer;
   let sortAscending = true;
+  const formatPrice = value => Number(value) === 0
+    ? 'FREE'
+    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value));
+
+  cards.forEach(card => {
+    card.querySelector('.price-tag').textContent = formatPrice(card.dataset.price);
+    card.querySelector('.join-link').innerHTML = Number(card.dataset.price) === 0 ? 'Reserve free <span>↗</span>' : 'Get a pass <span>↗</span>';
+  });
 
   function applyFilters() {
     const term = search.value.trim().toLocaleLowerCase();
@@ -108,6 +116,15 @@
     document.querySelector('#modalTime').textContent = card.dataset.time;
     document.querySelector('#modalDate').textContent = new Date(`${card.dataset.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     document.querySelector('#modalSeats').textContent = `${Math.max(0, Number(card.dataset.capacity) - Number(card.dataset.registered))} places left`;
+    document.querySelector('#modalGoing').textContent = Number(card.dataset.registered).toLocaleString('en-IN');
+    document.querySelector('#modalPrice').textContent = formatPrice(card.dataset.price);
+    document.querySelector('.mock-pay-note').hidden = Number(card.dataset.price) === 0;
+    document.querySelector('#checkoutNotice').textContent = Number(card.dataset.price) === 0
+      ? 'Free demo reservation. No payment details are collected.'
+      : 'Demo checkout only. No payment details are collected and no money is charged.';
+    document.querySelector('.submit-btn').innerHTML = Number(card.dataset.price) === 0
+      ? 'Reserve your free spot <span>↗</span>'
+      : `Pay ${formatPrice(card.dataset.price)} · demo <span>↗</span>`;
     registerModal.showModal();
   }
 
@@ -166,6 +183,7 @@
       form.elements.eventDate.value = card.dataset.date;
       form.elements.startTime.value = card.dataset.startIso.slice(11, 16);
       form.elements.capacity.value = Math.max(Number(card.dataset.capacity), Number(card.dataset.registered));
+      form.elements.price.value = Number(card.dataset.price || 0);
       if (card.dataset.image && card.dataset.image !== 'null') form.elements.imageUrl.value = card.dataset.image;
     }
     hostModal.showModal();
@@ -184,7 +202,7 @@
       const eventName = document.createElement('strong');
       eventName.textContent = event.title;
       const eventMeta = document.createElement('span');
-      eventMeta.textContent = `${event.date ? new Date(`${event.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : ''}${event.venue ? ` · ${event.venue}` : ''}`;
+      eventMeta.textContent = `${event.date ? new Date(`${event.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : ''}${event.venue ? ` · ${event.venue}` : ''}${event.price != null ? ` · Pass ${formatPrice(event.price)}` : ''}`;
       eventSummary.append(eventName, eventMeta);
     }
     document.querySelector('#saveCalendarBtn').hidden = !event?.startIso;
@@ -259,6 +277,7 @@
     const eventId = formData.get('eventId');
     const fields = Object.fromEntries(['title', 'description', 'category', 'venue', 'eventDate', 'startTime', 'imageUrl'].map(name => [name, formData.get(name)]));
     fields.capacity = Number(formData.get('capacity'));
+    fields.price = Number(formData.get('price'));
     fields.imageUrl = fields.imageUrl || null;
     submit.disabled = true;
     submit.textContent = eventId ? 'Saving your changes…' : 'Making it official…';
@@ -277,7 +296,7 @@
       showCelebration({
         title: eventId ? 'A little update, all set.' : 'Your event is out in the world!',
         message: eventId ? 'Your event details are refreshed and ready.' : 'The date is real. The plan is happening. We love this for you.',
-        event: { title: fields.title, date: fields.eventDate, startIso: `${fields.eventDate}T${fields.startTime}`, venue: fields.venue },
+        event: { title: fields.title, date: fields.eventDate, startIso: `${fields.eventDate}T${fields.startTime}`, venue: fields.venue, price: fields.price },
         reload: true,
         stamp: eventId ? '✦' : '✳'
       });
@@ -333,10 +352,12 @@
     if (!selectedEvent) return;
     const registerForm = event.currentTarget;
     const submit = registerForm.querySelector('[type="submit"]');
+    const isDemoPaidPass = Number(selectedEvent.dataset.price) > 0;
     submit.disabled = true;
-    submit.textContent = 'Saving your spot…';
+    submit.textContent = isDemoPaidPass ? 'Approving demo pass…' : 'Saving your spot…';
     const form = new FormData(registerForm);
     try {
+      if (isDemoPaidPass) await new Promise(resolve => setTimeout(resolve, 850));
       const response = await fetch(`/api/events/${selectedEvent.dataset.id}/register`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.get('name'), email: form.get('email') })
@@ -346,19 +367,24 @@
       selectedEvent.dataset.registered = String(Number(selectedEvent.dataset.registered) + 1);
       selectedEvent.querySelector('.attendee-count > span:last-child').textContent = `${selectedEvent.dataset.registered} going`;
       document.querySelector('#modalSeats').textContent = `${Math.max(0, Number(selectedEvent.dataset.capacity) - Number(selectedEvent.dataset.registered))} places left`;
+      document.querySelector('#modalGoing').textContent = Number(selectedEvent.dataset.registered).toLocaleString('en-IN');
+      const participantTotal = document.querySelector('#participantTotal');
+      participantTotal.textContent = (Number(participantTotal.textContent.replace(/,/g, '')) + 1).toLocaleString('en-IN');
       registerModal.close();
       registerForm.reset();
       showCelebration({
-        title: 'You’re on the list!',
-        message: 'One good decision. Excellent taste.',
-        event: { title: selectedEvent.querySelector('h3').textContent, date: selectedEvent.dataset.date, startIso: selectedEvent.dataset.startIso, venue: selectedEvent.dataset.venue },
+        title: isDemoPaidPass ? 'Demo pass approved!' : 'You’re on the list!',
+        message: isDemoPaidPass ? `${formatPrice(selectedEvent.dataset.price)} simulated · no real payment was charged.` : 'One good decision. Excellent taste.',
+        event: { title: selectedEvent.querySelector('h3').textContent, date: selectedEvent.dataset.date, startIso: selectedEvent.dataset.startIso, venue: selectedEvent.dataset.venue, price: selectedEvent.dataset.price },
         stamp: '✳'
       });
     } catch (error) {
       showToast(error.message || 'Something went wrong. Please try again.');
     } finally {
       submit.disabled = false;
-      submit.innerHTML = 'Count me in <span>↗</span>';
+      submit.innerHTML = selectedEvent && Number(selectedEvent.dataset.price) > 0
+        ? `Pay ${formatPrice(selectedEvent.dataset.price)} · demo <span>↗</span>`
+        : 'Reserve your free spot <span>↗</span>';
     }
   });
 

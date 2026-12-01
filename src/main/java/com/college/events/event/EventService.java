@@ -10,6 +10,7 @@ import java.util.HexFormat;
 import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class EventService {
@@ -29,7 +30,7 @@ public class EventService {
         RANDOM.nextBytes(tokenBytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
         Event event = new Event(details.title().trim(), details.description().trim(), details.category(), details.venue().trim(),
-            details.eventDate(), details.startTime(), details.capacity(), details.imageUrl(), "violet");
+            details.eventDate(), details.startTime(), details.capacity(), details.imageUrl(), "violet", details.price(), 0);
         event.configureManagementKey(sha256(token));
         Event saved = events.saveAndFlush(event);
         return new ManagedEvent(saved.getId(), token);
@@ -40,7 +41,7 @@ public class EventService {
         Event event = events.findByIdForUpdate(id).orElseThrow(() -> new IllegalArgumentException("This event could not be found."));
         requireOwner(event, key);
         event.updateDetails(details.title().trim(), details.description().trim(), details.category(), details.venue().trim(),
-            details.eventDate(), details.startTime(), Math.max(details.capacity(), event.getRegistered()), details.imageUrl());
+            details.eventDate(), details.startTime(), Math.max(details.capacity(), event.getRegistered()), details.price(), details.imageUrl());
         events.save(event);
     }
 
@@ -80,6 +81,12 @@ public class EventService {
     }
 
     public record EventDetails(String title, String description, String category, String venue,
-                              LocalDate eventDate, java.time.LocalTime startTime, int capacity, String imageUrl) {}
+                              LocalDate eventDate, java.time.LocalTime startTime, int capacity,
+                              BigDecimal price, String imageUrl) {
+        public EventDetails(String title, String description, String category, String venue,
+                            LocalDate eventDate, java.time.LocalTime startTime, int capacity, String imageUrl) {
+            this(title, description, category, venue, eventDate, startTime, capacity, BigDecimal.ZERO, imageUrl);
+        }
+    }
     public record ManagedEvent(Long id, String managementKey) {}
 }

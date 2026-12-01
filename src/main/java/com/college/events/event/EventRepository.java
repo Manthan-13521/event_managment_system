@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
+    boolean existsByTitleAndManagementKeyHashIsNull(String title);
     List<Event> findByEventDateGreaterThanEqualOrderByEventDateAsc(LocalDate date);
     long countByEventDateGreaterThanEqual(LocalDate date);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
