@@ -331,10 +331,11 @@
   document.querySelector('#registerForm').addEventListener('submit', async event => {
     event.preventDefault();
     if (!selectedEvent) return;
-    const submit = event.currentTarget.querySelector('[type="submit"]');
+    const registerForm = event.currentTarget;
+    const submit = registerForm.querySelector('[type="submit"]');
     submit.disabled = true;
     submit.textContent = 'Saving your spot…';
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(registerForm);
     try {
       const response = await fetch(`/api/events/${selectedEvent.dataset.id}/register`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -346,7 +347,7 @@
       selectedEvent.querySelector('.attendee-count > span:last-child').textContent = `${selectedEvent.dataset.registered} going`;
       document.querySelector('#modalSeats').textContent = `${Math.max(0, Number(selectedEvent.dataset.capacity) - Number(selectedEvent.dataset.registered))} places left`;
       registerModal.close();
-      event.currentTarget.reset();
+      registerForm.reset();
       showCelebration({
         title: 'You’re on the list!',
         message: 'One good decision. Excellent taste.',
