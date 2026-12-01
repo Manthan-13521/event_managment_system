@@ -367,7 +367,62 @@
     if (event.target === dialog) dialog.close();
   }));
   document.querySelector('#signInBtn').addEventListener('click', () => signInModal.showModal());
-  document.querySelector('#exploreBtn').addEventListener('click', () => signInModal.close());
+  const signInForm = document.querySelector('#signInForm');
+  const loginPane = document.querySelector('#loginPane');
+  const studentPane = document.querySelector('#studentPane');
+  const signInMessage = document.querySelector('#signInMessage');
+  const signInLabel = document.querySelector('#signInLabel');
+  function setStudentSession(signedIn, rollNo = '') {
+    loginPane.hidden = signedIn;
+    studentPane.hidden = !signedIn;
+    signInLabel.textContent = signedIn ? 'My student hub' : 'Student sign in';
+    document.querySelector('#activeRollNo').textContent = rollNo || 'Student';
+  }
+  fetch('/api/demo/session', { cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(session => {
+    if (session) setStudentSession(session.signedIn, session.rollNo);
+  }).catch(() => {});
+  signInForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('[type="submit"]');
+    const values = new FormData(form);
+    submit.disabled = true;
+    submit.textContent = 'Checking your details…';
+    signInMessage.textContent = '';
+    signInMessage.classList.remove('is-error');
+    try {
+      const response = await fetch('/api/demo/signin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rollNo: values.get('rollNo'), password: values.get('password') })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'We couldn’t sign you in. Please try again.');
+      form.reset();
+      setStudentSession(true, data.rollNo);
+      showToast(data.message || 'Welcome to your campus hub!');
+    } catch (error) {
+      signInMessage.textContent = error.message || 'Something went wrong. Please try again.';
+      signInMessage.classList.add('is-error');
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = 'Sign in to Gather <span>↗</span>';
+    }
+  });
+  document.querySelector('#signOutBtn').addEventListener('click', async () => {
+    const button = document.querySelector('#signOutBtn');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/demo/signout', { method: 'POST' });
+      if (!response.ok) throw new Error('We couldn’t end your session. Please try again.');
+      setStudentSession(false);
+      signInMessage.textContent = '';
+      showToast('You’re signed out. See you around campus!');
+    } catch (error) {
+      showToast(error.message || 'Something went wrong. Please try again.');
+    } finally {
+      button.disabled = false;
+    }
+  });
   document.querySelector('.theme-toggle').addEventListener('click', () => {
     document.body.classList.toggle('dark-mode');
     localStorage.setItem('gather-dark-mode', String(document.body.classList.contains('dark-mode')));

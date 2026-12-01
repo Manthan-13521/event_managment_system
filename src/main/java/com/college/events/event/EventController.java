@@ -17,12 +17,17 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.net.URI;
+import org.springframework.beans.factory.annotation.Value;
 
 @Controller
 @Validated
 public class EventController {
     private final EventService service;
-    public EventController(EventService service) { this.service = service; }
+    private final String demoRollNo;
+    public EventController(EventService service, @Value("${app.demo.roll-no:}") String demoRollNo) {
+        this.service = service;
+        this.demoRollNo = demoRollNo;
+    }
 
     @GetMapping("/")
     public String home(Model model) {
@@ -31,6 +36,7 @@ public class EventController {
         model.addAttribute("nextEvent", upcomingEvents.isEmpty() ? null : upcomingEvents.get(0));
         model.addAttribute("eventCount", service.upcomingCount());
         model.addAttribute("registrationCount", service.registrationCount());
+        model.addAttribute("demoRollNo", demoRollNo);
         return "index";
     }
 

@@ -37,7 +37,7 @@ $env:DB_PASSWORD='your-password'
 
 ## Deploy on Vercel
 
-The repository includes `Dockerfile.vercel` and `vercel.json` for Vercel's Container runtime. Import this GitHub repository in Vercel, keep the project name `collage-event-java`, and deploy with the **Container** preset. This gives the requested `collage-event-java.vercel.app` domain if that global Vercel name is available. No database setup or environment variables are required: the container activates the Vercel profile and uses in-memory H2 with the six sample events. Registration data is temporary and may reset when a Vercel instance restarts or scales. The normal local setup instead stores H2 data in `./data/campus-events`.
+The repository includes `Dockerfile.vercel` and `vercel.json` for Vercel's Container runtime. Import this GitHub repository in Vercel, keep the project name `collage-event-java`, and deploy with the **Container** preset. The container activates the Vercel profile and uses in-memory H2 with the six sample events; no database is required. Set `DEMO_STUDENT_ROLL_NO` and `DEMO_STUDENT_PASSWORD` as **sensitive Production environment variables** to enable demo sign-in. Do not put the password in source control. Registration and event data are temporary and may reset when a Vercel instance restarts or scales. The normal local setup instead stores H2 data in `./data/campus-events`.
 
 Hibernate creates or updates the tables on startup. Do not use `ddl-auto=update` as a production migration strategy.
 
@@ -46,12 +46,13 @@ Hibernate creates or updates the tables on startup. Do not use `ddl-auto=update`
 - Search events by title, category, or venue; filter by category and sort by date.
 - Save events in browser local storage, browse a saved-only shortlist, switch light/dark themes, and use `⌘/Ctrl + K` to focus search.
 - Open event details and submit a name/email registration. The server checks for duplicate registrations and full events. A database uniqueness constraint protects duplicate sign-ups, and a row lock serializes capacity updates.
+- Sign in to a short-lived demo student session using the roll number and password configured by the deployment owner. The session is stored in an HTTP-only, SameSite cookie; the app never sends the configured password to the page.
 - Create an event, edit it from **My studio**, remove it when no one has registered, or download/share an `.ics` calendar invite. Each hosted event gets a random private management key; the key hash stays server-side while the key is kept in the creating browser.
 - Countdown to the next event, a “Surprise me” picker, a celebratory confetti dialog after a registration or hosted event, responsive layouts, reduced-motion support, empty-search feedback, and accessible status messages.
 
 ## Current scope
 
-This is a demonstration slice, not the complete system in the supplied master specification. User accounts, Spring Security roles, registration deadlines and cancellation, attendance, certificates, and analytics are not implemented yet. Student registration is intentionally unauthenticated, and event host keys are browser-local, so this is not ready for sensitive or production use. On Vercel the database is in-memory and event/registration data can reset when instances restart. Sample events are starter content, not official campus listings.
+This is a demonstration slice, not the complete system in the supplied master specification. The sign-in is one shared demo account, not a full account system with individual user records or roles. Student event registration remains open and asks for a name/email; registration deadlines and cancellation, attendance, certificates, and analytics are not implemented. Host event keys are browser-local. On Vercel, the database is in-memory and event/registration data can reset when instances restart, so this demo is not suitable for retaining real student records. Sample events are starter content, not official campus listings.
 
 ## Stack
 
