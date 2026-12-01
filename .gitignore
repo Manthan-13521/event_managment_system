@@ -1,0 +1,9 @@
+.gradle/
+build/
+data/
+.vercel/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

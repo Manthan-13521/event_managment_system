@@ -1,0 +1,12 @@
+FROM gradle:8.14.4-jdk21 AS build
+WORKDIR /workspace
+COPY . .
+RUN gradle --no-daemon bootJar
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /workspace/build/libs/*.jar /app/app.jar
+ENV PORT=8080
+ENV SPRING_PROFILES_ACTIVE=vercel
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
