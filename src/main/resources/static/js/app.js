@@ -27,6 +27,19 @@
     card.querySelector('.join-link').innerHTML = Number(card.dataset.price) === 0 ? 'Reserve free <span>↗</span>' : 'Get a pass <span>↗</span>';
   });
 
+  const heroArt = document.querySelector('.hero-art');
+  if (heroArt && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroArt.addEventListener('pointermove', event => {
+      const bounds = heroArt.getBoundingClientRect();
+      heroArt.style.setProperty('--spot-x', `${Math.round((event.clientX - bounds.left) / bounds.width * 100)}%`);
+      heroArt.style.setProperty('--spot-y', `${Math.round((event.clientY - bounds.top) / bounds.height * 100)}%`);
+    });
+    heroArt.addEventListener('pointerleave', () => {
+      heroArt.style.setProperty('--spot-x', '50%');
+      heroArt.style.setProperty('--spot-y', '42%');
+    });
+  }
+
   function applyFilters() {
     const term = search.value.trim().toLocaleLowerCase();
     let shown = 0;
@@ -240,6 +253,27 @@
   cards.forEach(card => {
     card.querySelector('.event-cover').addEventListener('click', () => openRegistration(card));
     card.querySelector('.join-link').addEventListener('click', () => openRegistration(card));
+    if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let frame = 0;
+      card.addEventListener('pointermove', event => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const bounds = card.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width;
+          const y = (event.clientY - bounds.top) / bounds.height;
+          card.style.setProperty('--pointer-x', `${Math.round(x * 100)}%`);
+          card.style.setProperty('--pointer-y', `${Math.round(y * 100)}%`);
+          card.style.setProperty('--tilt-x', `${((.5 - y) * 5).toFixed(2)}deg`);
+          card.style.setProperty('--tilt-y', `${((x - .5) * 6).toFixed(2)}deg`);
+        });
+      });
+      card.addEventListener('pointerleave', () => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      });
+    }
     const save = card.querySelector('.save-event');
     const key = `gather-saved-${card.dataset.id}`;
     const updateSaved = saved => {
